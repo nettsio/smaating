@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trekning av unike tilfeldige tall</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to bottom right, #FFEA00, #AA4200);
+            color: #fff;
+            text-align: center;
+            margin: 0;
+            padding: 50px;
+        }
+
+        h1 {
+            font-size: 2em;
+        }
+
+        #resultat {
+            font-size: 2.5em;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        button {
+            background-color: #FFEA00;
+            color: #AA4200;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #e0e0e0;
+        }
+
+        input {
+            padding: 5px;
+            font-size: 1em;
+            width: 60px;
+            text-align: center;
+            border-radius: 5px;
+            border: none;
+        }
+
+        #brukteTall {
+            margin-top: 30px;
+            font-size: 1em;
+        }
+
+        #resetBtn {
+            background-color: #ffcccc;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        #resetBtn:hover {
+            background-color: #ff9999;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎲 Trekning av unike, tilfeldige tal 🎲</h1>
+
+    <p>Vel område for trekninga:</p>
+    <label for="min">Frå:</label>
+    <input type="number" id="min" value="1">
+    <label for="max">Til:</label>
+    <input type="number" id="max" value="100">
+
+    <div>
+        <button onclick="startTrekning()">Start på ny</button>
+        <button onclick="trekkTall()">Trekk eit tal</button>
+    </div>
+
+    <div id="resultat">?</div>
+
+    <div id="brukteTall"></div>
+
+    <script>
+        let tallListe = [];
+        let brukte = [];
+
+        function startTrekning() {
+            const min = parseInt(document.getElementById('min').value);
+            const max = parseInt(document.getElementById('max').value);
+
+            if (isNaN(min) || isNaN(max) || min >= max) {
+                document.getElementById('resultat').textContent = "Ugyldig område!";
+                return;
+            }
+
+            tallListe = [];
+            for (let i = min; i <= max; i++) {
+                tallListe.push(i);
+            }
+
+            brukte = [];
+            document.getElementById('resultat').textContent = "?";
+            document.getElementById('brukteTall').textContent = "Trekninga er klar!";
+        }
+
+        function trekkTall() {
+            if (tallListe.length === 0) {
+                document.getElementById('resultat').textContent = "Ingen tal igjen!";
+                return;
+            }
+
+            const index = Math.floor(Math.random() * tallListe.length);
+            const valgt = tallListe.splice(index, 1)[0];
+            brukte.push(valgt);
+
+            document.getElementById('resultat').textContent = valgt;
+            document.getElementById('brukteTall').textContent =
+                "Brukte tal: " + brukte.join(", ");
+        }
+    </script>
+</body>
+<footer>
+   <p><a href="index.html">← Index</a></p>
+   <p>Småting</p>
+ </footer>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPN Kalkulator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #dfe9f3, #ffffff);
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: #1565c0;
+      margin-bottom: 20px;
+    }
+
+    #kalkulator {
+      background: #f7f9fc;
+      border-radius: 15px;
+      padding: 25px 30px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      width: 380px;
+    }
+
+    input {
+      width: 90%;
+      padding: 10px;
+      font-size: 1.1em;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    .knapper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      background-color: #1565c0;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      font-size: 1.1em;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background-color: #0d47a1;
+    }
+
+    #resultat {
+      margin-top: 15px;
+      font-size: 1.4em;
+      font-weight: bold;
+    }
+
+    #forklaring {
+      margin-top: 15px;
+      font-size: 0.9em;
+      color: #555;
+    }
+
+    #control {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    #clear {
+      background-color: #e53935;
+    }
+
+    #clear:hover {
+      background-color: #c62828;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧮 RPN Kalkulator (Live)</h1>
+
+  <div id="kalkulator">
+    <input type="text" id="uttrykk" placeholder="Bruk <Space> som Enter" />
+
+    <div class="knapper">
+      <!-- Tall -->
+      <button onclick="leggTil('7')">7</button>
+      <button onclick="leggTil('8')">8</button>
+      <button onclick="leggTil('9')">9</button>
+      <button onclick="leggTil(' / ')">÷</button>
+
+      <button onclick="leggTil('4')">4</button>
+      <button onclick="leggTil('5')">5</button>
+      <button onclick="leggTil('6')">6</button>
+      <button onclick="leggTil(' * ')">×</button>
+
+      <button onclick="leggTil('1')">1</button>
+      <button onclick="leggTil('2')">2</button>
+      <button onclick="leggTil('3')">3</button>
+      <button onclick="leggTil(' - ')">−</button>
+
+      <button onclick="leggTil('0')">0</button>
+      <button onclick="leggTil('.')">.</button>
+      <button onclick="leggTil(' ^ ')">^</button>
+      <button onclick="leggTil(' + ')">+</button>
+
+      <!-- Trig og spesial -->
+      <button onclick="leggTil(' sin ')">sin</button>
+      <button onclick="leggTil(' cos ')">cos</button>
+      <button onclick="leggTil(' tan ')">tan</button>
+      <button onclick="leggTil(' √ ')">√</button>
+
+      <button onclick="leggTil(' asin ')">asin</button>
+      <button onclick="leggTil(' acos ')">acos</button>
+      <button onclick="leggTil(' atan ')">atan</button>
+      <button onclick="leggTil(' π ')">π</button>
+    </div>
+
+    <div id="control">
+      <button id="clear" onclick="slett()">Tøm</button>
+      <button onclick="byttModus()" id="modusKnapp">Modus: DEG</button>
+    </div>
+
+    <div id="resultat">Resultat: –</div>
+    
+  </div>
+
+  <script>
+    const input = document.getElementById("uttrykk");
+    let brukerGrader = true;
+
+    document.addEventListener("keydown", e => {
+      if (e.key === " ") {
+        e.preventDefault();
+        leggTil(" ");
+      }
+    });
+
+    input.addEventListener("input", beregnLive);
+
+    function leggTil(verdi) {
+      input.value += verdi;
+      input.focus();
+      beregnLive();
+    }
+
+    function slett() {
+      input.value = "";
+      document.getElementById("resultat").textContent = "Resultat: –";
+      input.focus();
+    }
+
+    function byttModus() {
+      brukerGrader = !brukerGrader;
+      document.getElementById("modusKnapp").textContent = "Modus: " + (brukerGrader ? "DEG" : "RAD");
+      beregnLive();
+      input.focus();
+    }
+
+    function tilRadianer(x) {
+      return (x * Math.PI) / 180;
+    }
+
+    function tilGrader(x) {
+      return (x * 180) / Math.PI;
+    }
+
+    function beregnLive() {
+      const tekst = input.value.trim();
+      if (!tekst) {
+        document.getElementById("resultat").textContent = "Resultat: –";
+        return;
+      }
+
+      const tokens = tekst.split(/\s+/);
+      const stack = [];
+
+      try {
+        for (const token of tokens) {
+          if (!isNaN(token)) {
+            stack.push(parseFloat(token));
+          } 
+          else if (token === "π") {
+            stack.push(Math.PI);
+          } 
+          else if (["sin","cos","tan","asin","acos","atan","√"].includes(token)) {
+            const a = stack.pop();
+            if (a === undefined) throw new Error("For få tall før " + token);
+            let res;
+            switch(token){
+              case "sin": res = Math.sin(brukerGrader ? tilRadianer(a) : a); break;
+              case "cos": res = Math.cos(brukerGrader ? tilRadianer(a) : a); break;
+              case "tan": res = Math.tan(brukerGrader ? tilRadianer(a) : a); break;
+              case "asin": res = brukerGrader ? tilGrader(Math.asin(a)) : Math.asin(a); break;
+              case "acos": res = brukerGrader ? tilGrader(Math.acos(a)) : Math.acos(a); break;
+              case "atan": res = brukerGrader ? tilGrader(Math.atan(a)) : Math.atan(a); break;
+              case "√": res = Math.sqrt(a); break;
+            }
+            stack.push(res);
+          } else {
+            // binære operatorer
+            const b = stack.pop();
+            const a = stack.pop();
+            if (a === undefined || b === undefined) throw new Error("For få tall i uttrykket");
+
+            let res;
+            switch(token){
+              case "+": res=a+b; break;
+              case "-": res=a-b; break;
+              case "*":
+              case "×": res=a*b; break;
+              case "/":
+              case "÷": res=a/b; break;
+              case "^": res=Math.pow(a,b); break;
+              default: throw new Error("Ugyldig operator: "+token);
+            }
+            stack.push(res);
+          }
+        }
+        document.getElementById("resultat").textContent = "Resultat: " + (stack.length>0 ? stack[stack.length-1] : "–");
+      } catch(err) {
+        document.getElementById("resultat").textContent = "Feil: " + err.message;
+      }
+    }
+  </script>
+</body>
+<footer>
+   <p><a href="index.html">← Index</a></p>
+   <p>Småting</p>
+ </footer>
+</html>
